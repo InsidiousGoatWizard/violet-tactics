@@ -1,0 +1,22 @@
+{
+    "name": "Kris",
+    "flip": false,
+    "canvasID": "krisCanvas",
+    "currentAnimationName": null,
+    "animations": {
+        "idle": {
+            "path": "/com/violet_tactics/ui/assets/characters/kris/idle.png",
+            "width": 96, 
+            "height": 112,
+            "frames": 6,
+            "fps": 9
+        },
+        "battleStart": {
+            "path": "/com/violet_tactics/ui/assets/characters/kris/battle-start.png",
+            "width": 96,
+            "height": 112,
+            "frames": 10,
+            "fps": 12
+        }
+    }
+}

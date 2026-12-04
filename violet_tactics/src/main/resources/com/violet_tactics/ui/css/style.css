@@ -1,0 +1,615 @@
+:root {
+    --gridSize: 100px;
+    --gridTime: 5s;
+
+    --teamContainerHeight: 48vh;
+    --teamContainerWidth: 32vw;
+
+    --backGridColour: rgb(68, 0, 68);
+    --foreGridColour: rgb(145, 0, 145);
+    --LEVEL-barTest: 2;
+    --LEVEL-button: 5;
+    --LEVEL-characterLayer: 10;
+    --LEVEL-currentCard: 11;
+    --LEVEL-crosshair: 15;
+
+    --characterUIInset: 20vw;
+}
+
+@font-face {
+    font-family: "big-shot";
+    src: url('../assets/fonts/big-shot.ttf');
+}
+
+* {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    /* cursor: none;
+    -fx-cursor: none; */
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+body {
+    font-family: "big-shot";
+    background-color: black;
+    height: 100%;
+    overflow: hidden;
+}
+
+/*Grid stuff*/
+
+.battleGrid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: var(--gridSize) var(--gridSize);
+    
+    /* transition: color 2s linear; */
+}
+
+#battleGridFore {
+    z-index: -1;
+    color: var(--foreGridColour);
+    
+    background-image:
+        linear-gradient(to right, currentColor 1px, transparent 1px),
+        linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    top: -100vw;
+    left: -100vw;
+    animation: battleGridForeAnimation var(--gridTime) linear 0s infinite;
+}
+
+#battleGridBack {
+    z-index: -2;
+    color: var(--backGridColour);
+    
+    background-image:
+        linear-gradient(to right, currentColor 1px, transparent 1px),
+        linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    bottom: -100vw;
+    right: -100vw;
+    animation: battleGridBackAnimation var(--gridTime) linear 0s infinite;
+}
+
+@keyframes battleGridForeAnimation {
+    to {
+        transform: translate(
+            var(--gridSize), 
+            var(--gridSize)
+        );
+    }
+}
+
+@keyframes battleGridBackAnimation {
+    to {
+        transform: translate(
+            calc(0px - var(--gridSize)),
+            calc(0px - var(--gridSize))
+        );
+    }
+}
+
+/*Menu stuff*/
+
+#topBar {
+    display: flex;
+}
+
+#menuBar {
+    inset: 0;
+    z-index: 0;
+    isolation: isolate;
+    
+    margin: 2vw;
+    margin-right: 0vw;
+    height: 3vw;
+    width: 30vw;
+    padding: 1vw;
+    padding-top: 0.5vw;
+    padding-bottom: 1.3vw;
+    padding-left: 0.5vw;
+}
+
+#characterButtons {
+    position: fixed;
+    bottom: -1vw;
+    display: flex;
+    justify-content: center;
+    z-index: var(--LEVEL-characterLayer);
+
+    isolation: isolate;
+    
+    margin-left: 1vw;
+    margin-right: 1vw;
+    
+    left: var(--characterUIInset);
+    height: 5vw;
+    width: 32vw;
+}
+
+#cardDiv {
+    position: fixed;
+    bottom: 0;
+    left: calc(calc(100vw - var(--characterUIInset)) - 15vw);
+}
+
+div.attackCard {
+    position: absolute;
+    bottom: -16vw;
+    display: flex;
+    /* justify-content: center; */
+    
+    isolation: isolate;
+
+    padding: 1vw;
+    height: 18vw;
+    width: 13vw;
+
+    transition: 
+        bottom 0.25s ease-in-out,
+        left 0.25s ease-in-out,
+        rotate 0.25s ease-in-out;
+    flex-direction: column;
+}
+
+#currAttack {
+    z-index: var(--LEVEL-currentCard);
+    rotate: -5deg;
+}
+
+#nextAttack {
+    z-index: var(--LEVEL-characterLayer);
+    bottom: -18vw;
+    left: -1vw;
+}
+
+#cardDiv.attackSelected #currAttack {
+    bottom: -1vw;
+}
+#cardDiv.attackSwapping #currAttack {
+    animation: currCardAnimation 0.2s ease-in-out 0s 1 forwards;
+    animation-fill-mode: forwards;
+}
+
+#cardDiv.attackSelected #nextAttack {
+    bottom: -3vw;
+}
+#cardDiv.attackSwapping #nextAttack {
+    animation: nextCardAnimation 0.2s ease-in-out 0s 1 forwards;
+    animation-fill-mode: forwards;
+}
+
+@keyframes nextCardAnimation {
+    50% {
+        bottom: 0vw;
+        left: -5vw;
+    }
+    to {
+        z-index: var(--LEVEL-currentCard);
+        bottom: -1vw;
+        left: 0;
+        rotate: -5deg;
+    }
+}
+
+@keyframes currCardAnimation {
+    50% {
+        bottom: 0vw;
+        left: 5vw;
+    }
+    to {
+        z-index: var(--LEVEL-characterLayer);
+        bottom: -3vw;
+        left: -1vw;
+        rotate: 0deg;
+    }
+}
+
+#crosshair {
+    -fx-background-image: url("../assets/icons/crosshair.png");
+    background-image: url("../assets/icons/crosshair.png");
+    image-rendering: pixelated;
+    position: fixed;
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: 10vw;
+    height: 10vw;
+
+    transition: 
+        top 0.1s ease-in-out,
+        left 0.1s ease-in-out,
+        rotate 0.25s ease-in-out;
+    z-index: var(--LEVEL-crosshair);
+    animation: crosshairShake 0.5s normal 0s infinite forwards;
+}
+#crosshair.hidden {
+    visibility: hidden;
+}
+
+@keyframes crosshairShake {
+    20% {
+        transform: translate(5px, 2.5px);
+    }
+    40% {
+        transform:
+            translate(3.5px, 1px)
+            rotate(1deg);
+    }
+    60% {
+        transform: translate(-0.5px, 3.5px);
+    }
+    80% {
+        transform: 
+            translate(-2px, -1.5px) 
+            rotate(-1deg);
+    }
+    100% {
+        transform: 
+            translate(0px, 0px) 
+            rotate(0deg);
+    }
+}
+
+#initiativeDisplay {
+    color: yellow;
+}
+
+#backgroundElements {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    isolation: isolate;
+    pointer-events: none;
+}
+
+#foregroundElements {
+    position: relative;
+    z-index: 1;
+
+    height: inherit;
+    width: inherit;
+}
+
+/*TP Bar*/
+
+div.tpBarCase {
+    vertical-align: middle;
+
+    position: absolute;
+    top: calc(50vh - 12.5vw);
+    margin-left: 2vw;
+    margin-top: 3vw;
+    height: 25vw;
+    width: 3vw;
+    border: black 3px solid;
+    background-clip: padding-box;
+    background-color: rgb(45, 0, 0);
+}
+
+div.tpBar {
+    height: 0%;
+    max-height: 100%;
+    width: inherit;
+    background-clip: padding-box;
+    background-color: orange;
+    /* background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0vw,
+        transparent 1.2vw,
+        rgb(145, 0, 145) 1.2vw,
+        rgb(145, 0, 145) 2vw
+    ); */
+    transition: height 0.5s ease-in-out;
+    -fx-transition: height 0.5s ease-in-out;
+    position: absolute;
+    bottom: 0;
+}
+
+span.tpText {
+    color: rgb(125, 125, 125);
+    z-index: var(--LEVEL-barTest);
+    position: absolute;
+    font-size: 1.2vw;
+}
+
+div.hpBarCase {
+    transform: skewX(20deg);
+    position: relative;
+    height: 0.8vw;
+    width: 9vw;
+    border: black 3px solid;
+    background-clip: padding-box;
+    background-color: rgb(62, 0, 0);
+    /* left: calc(50% - 4.5vw); */
+    margin-inline: auto;
+}
+
+div.hpBar {
+    width: 100%;
+    max-width: 100%;
+    height: inherit;
+    background-clip: padding-box;
+    background-color: red;
+    /* background-image: repeating-linear-gradient(
+        45deg,
+        transparent 0vw,
+        transparent 1.2vw,
+        rgb(145, 0, 145) 1.2vw,
+        rgb(145, 0, 145) 2vw
+    ); */
+    transition: width 0.5s ease-in-out;
+    -fx-transition: width 0.5s ease-in-out;
+    position: absolute;
+    bottom: 0;
+}
+
+span.hpText {
+    color: white;
+    z-index: var(--LEVEL-barTest);
+    position: absolute;
+    font-size: 1.5vw;
+}
+
+#tpTextRight {
+    right: 0;
+}
+
+#tpBarLeftCase {
+    transform: skewY(-20deg);
+    left: 1vw;
+}
+
+#tpBarRightCase {
+    transform: skewY(20deg);
+    right: 1vw;
+}
+
+/*Buttons*/
+
+#phone {
+    --h: 6vw;
+    --w: 6.2vw;
+
+    margin-top: 1.1vw;
+    height: var(--h);
+    width: var(--w);
+    border: none;
+    background-color: #00000000;
+    -fx-background-image: url("../assets/icons/phone-icon.png");
+    background-image: url("../assets/icons/phone-icon.png");
+    -fx-background-size: contain;
+    background-size: contain;
+    -fx-background-repeat: no-repeat;
+    background-repeat: no-repeat;
+}
+
+#phone:hover {
+    -fx-background-image: url("../assets/icons/phone-icon-hover.png");
+    background-image: url("../assets/icons/phone-icon-hover.png");
+}
+
+#phone.is-clicking {
+    -fx-background-image: url("../assets/icons/phone-icon-clicked.png");
+    background-image: url("../assets/icons/phone-icon-clicked.png");
+    animation: clickBell 0.2s linear 0s forwards;
+    transform-origin: center;
+}
+
+@keyframes clickBell {
+    0% {
+        transform: rotate(10deg);
+    }
+    25% {
+        transform: rotate(-10deg);
+    }
+    50% {
+        transform: rotate(10deg);
+    }
+    75% {
+        transform: rotate(-10deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+button {
+    z-index: var(--LEVEL-button);
+}
+
+button.deltaruneBtn {
+    padding: 0.5vw;
+    border-radius: 5px;
+    border: 3px orangered solid;
+    background-color: black;
+    color: #ff4500;
+    background-size: 80%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: black;
+}
+
+button.deltaruneBtn.is-clicking {
+    animation: deltaruneBtnOnClickAnimation 0.7s ease-out 0s forwards;
+}
+
+@keyframes deltaruneBtnOnClickAnimation {
+    from {
+        filter: brightness(2000%) grayscale(2000%);
+    }
+    to {
+        filter: brightness(100%) grayscale(0%);
+    }
+}
+
+@keyframes deltaruneBtnOnSelectAnimation {
+    0% {
+        filter: brightness(2000%) grayscale(2000%);
+    }
+    50% {
+        filter: brightness(100%) grayscale(0%);
+    }
+    100% {
+        filter: brightness(2000%) grayscale(2000%);
+    }
+}
+
+#settingsBtn {
+    -fx-background-image: url("../assets/icons/config-icon.png");
+    background-image: url("../assets/icons/config-icon.png");
+}
+
+#forfeitBtn {
+    -fx-background-image: url("../assets/icons/forfeit-icon.png");
+    background-image: url("../assets/icons/forfeit-icon.png");
+}
+
+#statsBtn {
+    -fx-background-image: url("../assets/icons/stats-icon.png");
+    background-image: url("../assets/icons/stats-icon.png");
+}
+
+#attackBtn {
+    -fx-background-image: url("../assets/icons/attack-icon.png");
+    background-image: url("../assets/icons/attack-icon.png");
+}
+
+#guardBtn {
+    -fx-background-image: url("../assets/icons/guard-icon.png");
+    background-image: url("../assets/icons/guard-icon.png");
+}
+
+#itemBtn {
+    -fx-background-image: url("../assets/icons/item-icon.png");
+    background-image: url("../assets/icons/item-icon.png");
+}
+
+#moveBtn {
+    -fx-background-image: url("../assets/icons/move-icon.png");
+    background-image: url("../assets/icons/move-icon.png");
+}
+
+#fleeBtn {
+    -fx-background-image: url("../assets/icons/flee-icon.png");
+    background-image: url("../assets/icons/flee-icon.png");
+}
+
+h1 {
+    padding-left: 0.5vw;
+    font-size: 1.2vw;
+}
+
+/*Gamey things*/
+
+div.charContainer {
+    image-rendering: pixelated;
+    position: absolute;
+    min-width: 15vw;
+    min-height: 17vw;
+}
+
+canvas.spriteCanvas {
+    image-rendering: pixelated;
+    width: 15vw;
+    height: 15vw;
+    /* border: white solid 1px; */
+}
+
+div.defocusedCharacter > div.hpBarCase {
+    visibility: hidden;
+}
+div.defocusedCharacter > canvas.spriteCanvas {
+    visibility: visible;
+    opacity: 0.5;
+}
+
+div.focusedCharacter {
+    position: absolute;
+    z-index: var(--LEVEL-characterLayer);
+}
+
+#leftTeam {
+    position: absolute;
+    /* background-color: #0000ff3f; */
+    width: var(--teamContainerWidth);
+    height: var(--teamContainerHeight);
+    left: 10vw;
+    top: 12vw;
+}
+
+#rightTeam {
+    position: absolute;
+    /* background-color: #0000ff3f; */
+    width: var(--teamContainerWidth);
+    height: var(--teamContainerHeight);
+    right: 10vw;
+    top: 12vw;
+}
+
+/*misc classes*/
+
+.energySpan {
+    font-size: 1vw;
+}
+
+.attackName {
+    font-size: 2vw;
+}
+
+.deltaruneUI {
+    border: 3px white solid;
+    background-color: black;
+    color: white;
+}
+
+button.unseenButton {
+    background-color: #00000000;
+    border: none;
+}
+
+button.menuBarButton {
+    height: 3vw;
+    width: 3vw;
+    align-items: center;
+    justify-content: center;
+}
+
+button.characterMenuButton {
+    height: 4vw;
+    width: 4vw;
+    border-width: 4px;
+    position: relative;
+    top: -1vw;
+    margin-left: 1vw;
+    margin-right: 1vw;
+    align-items: center;
+    justify-content: center;
+    transition: top 0.05s ease-in-out;
+    -fx-transition: top 0.05s ease-in-out;
+}
+
+button.selectedCharacterMenuButton {
+    top: -2vw;
+    animation: deltaruneBtnOnSelectAnimation 1.4s ease-out 0s infinite both;
+    /* animation: name duration timing-function delay iteration-count direction fill-mode; */
+}
+
+button.characterMenuButton:hover {
+    top: -2vw;
+}
+
+.left {
+    left: 0;
+}
+
+.right {
+    right: 0;
+}

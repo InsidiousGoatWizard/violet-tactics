@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="css/style.css">
+        <title>Document</title>
+    </head>
+    <body id="body">
+        <audio id="musicPlayer" loop></audio>
+
+        <div id="backgroundElements">
+            <div class="battleGrid" id="battleGridFore"></div>
+            <div class="battleGrid" id="battleGridBack"></div>
+        </div>
+        
+        <div id="foregroundElements">
+            <div id="crosshair" class="hidden"></div>
+            
+            <div id="topBar">
+                <div id="menuBar" class="deltaruneUI">
+                    <h1>UP NEXT [<span id="initiativeDisplay">Ralsei</span>]</h1>
+                    <button tabindex="-1" class="deltaruneBtn menuBarButton" id="settingsBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn menuBarButton" id="forfeitBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn menuBarButton" id="statsBtn"></button>
+                </div>
+                <div>
+                    <button tabindex="-1" id="phone"></button>
+                </div>
+            </div>
+            
+            <div id="bottomBar">
+                <div id="characterButtons" class="deltaruneUI">
+                    <button tabindex="-1" class="deltaruneBtn characterMenuButton" id="attackBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn characterMenuButton" id="itemBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn characterMenuButton" id="moveBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn characterMenuButton" id="fleeBtn"></button>
+                    <button tabindex="-1" class="deltaruneBtn characterMenuButton" id="guardBtn"></button>
+                </div>
+                <div id="cardDiv">
+                    <div class="attackCard deltaruneUI" id="currAttack">
+                        <h2 class="attackName">Attack 1</h1>
+                        <h2 class="energySpan">energy shi</h2>
+                        <span>I am a woodcutter. My name doesn't matter. The hut I was born in, and where I'm soon to die, sits at the edge of the woods.</span>
+                    </div>
+                    <div class="attackCard deltaruneUI" id="nextAttack">
+                        <h2 class="attackName">Attack 2</h1>
+                        <h2 class="energySpan">energy shi</h2>
+                        <span>I am a woodcutter. My name doesn't matter. The hut I was born in, and where I'm soon to die, sits at the edge of the woods.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tpBarLeftCase" class="tpBarCase">
+                <div id="tpBarLeft" class="tpBar"></div>
+                <span id="tpTextLeft" class="tpText">0/3</span>
+            </div>
+            <div id="tpBarRightCase" class="tpBarCase">
+                <div id="tpBarRight" class="tpBar"></div>
+                <span id="tpTextRight" class="tpText">0/3</span>
+            </div>
+            
+            <div id="spriteContainer">
+                <div id="leftTeam"></div>
+                    <!-- <div id="charTest">
+                        <canvas id="krisDisplay" class="spriteCanvas"></canvas>
+                        <div class="hpBarCase">
+                            <div class="hpBar"></div>
+                            <span class="hpText">90/90</span>
+                        </div>
+                    </div> -->
+                <div id="rightTeam"></div>
+            </div>
+
+        </div>
+    </body>
+    <script src="js/script.js"></script>
+</html>

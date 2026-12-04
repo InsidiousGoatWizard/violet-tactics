@@ -1,0 +1,37 @@
+{
+    "name": "Kris",
+    "hp": 90,
+    "maxHp": 90,
+    "skills": [
+        {
+            "target": "enemy",
+            "name": "Soul Spark",
+            "damage": 15,
+            "times": 1,
+            "cost": 1,
+            "energies": ["light"],
+            "description": "Fill 1TP.",
+            "script": ""
+        },
+        {
+            "target": "ally",
+            "name": "Channel",
+            "damage": 0,
+            "times": 1,
+            "cost": 2,
+            "energies": ["electric", "light"],
+            "description": "Grant {charged} to a party member.",
+            "script": ""
+        },
+        {
+            "target": "enemy",
+            "name": "X-Slash",
+            "damage": 20,
+            "times": 2,
+            "cost": 2,
+            "energies": ["metal", "light"],
+            "description": "Attack twice.",
+            "script": ""
+        }
+    ]
+}
