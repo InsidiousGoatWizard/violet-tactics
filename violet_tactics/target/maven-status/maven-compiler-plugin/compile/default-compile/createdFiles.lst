@@ -1,6 +1,8 @@
 com\violet_tactics\TurnHandler.class
 com\violet_tactics\Main.class
+com\violet_tactics\TurnHandler$AttackEffect.class
 com\violet_tactics\CombatUnit.class
+com\violet_tactics\effects\SoulSpark.class
 com\violet_tactics\JavaBridge.class
 com\violet_tactics\Skill.class
 com\violet_tactics\TurnHandler$AttackRequest.class

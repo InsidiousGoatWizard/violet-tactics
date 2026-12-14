@@ -9,14 +9,45 @@
             "width": 96, 
             "height": 112,
             "frames": 6,
-            "fps": 9
+            "fps": 9,
+            "doLoop": true,
+            "animationAttributes": []
         },
         "battleStart": {
             "path": "/com/violet_tactics/ui/assets/characters/kris/battle-start.png",
             "width": 96,
             "height": 112,
             "frames": 10,
-            "fps": 12
+            "fps": 12,
+            "doLoop": false,
+            "animationAttributes": []
+        },
+        "defaultAttack": {
+            "path": "/com/violet_tactics/ui/assets/characters/kris/slash.png",
+            "width": 106,
+            "height": 112,
+            "frames": 9,
+            "fps": 12,
+            "doLoop": false,
+            "animationAttributes": ["skillAnimation"]
+        },
+        "action": {
+            "path": "/com/violet_tactics/ui/assets/characters/kris/act.png",
+            "width": 98,
+            "height": 112,
+            "frames": 10,
+            "fps": 12,
+            "doLoop": false,
+            "animationAttributes": ["skillAnimation"]
+        },
+        "guard": {
+            "path": "/com/violet_tactics/ui/assets/characters/kris/guard.png",
+            "width": 96,
+            "height": 112,
+            "frames": 6,
+            "fps": 9,
+            "doLoop": false,
+            "animationAttributes": ["skillAnimation"]
         }
     }
 }

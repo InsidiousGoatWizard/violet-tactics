@@ -54,11 +54,19 @@ public class CombatUnit {
         return this.team;
     }
 
+    public int getTeamIndex() {
+        return (this.team.equals("l")) ? 0 : 1;
+    }
+
     public Skill[] getSkills() {
         Skill[] res = new Skill[this.unitSkills.size()];
         for (int i = 0; i < res.length; i++) {
             res[i] = this.unitSkills.get(i);
         }
         return res;
+    }
+
+    public void damage(int damage) {
+        this.hp -= damage;
     }
 }

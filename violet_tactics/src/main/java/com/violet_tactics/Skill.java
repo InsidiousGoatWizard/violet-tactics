@@ -12,8 +12,9 @@ public class Skill {
     public Object[] energies;
     public String description;
     public String script;
+    public String animation;
 
-    public Skill(String targetType, String newName, int newDMG, int newTimes, int newCost, Object[] newEnergies, String newDescription, String newScript) {
+    public Skill(String targetType, String newName, int newDMG, int newTimes, int newCost, Object[] newEnergies, String newDescription, String newScript, String newAnimation) {
         this.target = targetType;
         this.name = newName;
         this.DMG = newDMG;
@@ -22,6 +23,7 @@ public class Skill {
         this.energies = newEnergies;
         this.description = newDescription;
         this.script = newScript;
+        this.animation = newAnimation;
     }
 
     public Skill(JsonNode skillNode) {
@@ -37,5 +39,7 @@ public class Skill {
         this.energies = energies.toArray();
         this.description = skillNode.path("description").asText();
         this.script = skillNode.path("script").asText();
+        this.animation = skillNode.path("animation").asText();
+        this.animation = (this.animation.length() > 0) ? this.animation : "defaultAttack";
     }
 }

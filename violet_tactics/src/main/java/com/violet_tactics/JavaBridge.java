@@ -28,6 +28,7 @@ public class JavaBridge {
     public void addTP(String side, double amount) {
         // SIDE = 'l' || 'r'
         Runnable update = () -> engine.executeScript("adjustTP('" + side + "', " + amount + ", 'add')");
+        TurnHandler.TPs[(side.equals("l"))?0:1] += amount;
         if (Platform.isFxApplicationThread()) {
             update.run();
         } else {Platform.runLater(update);}
@@ -40,8 +41,50 @@ public class JavaBridge {
         } else {Platform.runLater(update);}
     }
 
+    public void setSingleUnitFocus(int unitID, boolean focus) {
+        Runnable update = () -> engine.executeScript("setSingleUnitFocus('" + unitID + "', " + focus +")");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
     public void arrangeUnits() {
         Runnable update = () -> engine.executeScript("arrangeUnits()");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
+    public void denySkill() {
+        Runnable update = () -> engine.executeScript("denySkill()");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
+    public void allowTurnPass() {
+        Runnable update = () -> engine.executeScript("allowTurnPass()");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
+    public void denyTurnPass() {
+        Runnable update = () -> engine.executeScript("denyTurnPass()");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
+    public void setCrosshairSource(boolean isSupport) {
+        Runnable update = () -> engine.executeScript("setCrosshairSource("+isSupport+")");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
+    public void setWinningGridStyle(boolean isSethWinning) {
+        Runnable update = () -> engine.executeScript("setWinningGridStyle("+isSethWinning+")");
         if (Platform.isFxApplicationThread()) {
             update.run();
         } else {Platform.runLater(update);}
@@ -73,6 +116,11 @@ public class JavaBridge {
         if (Platform.isFxApplicationThread()) {
             update.run();
         } else {Platform.runLater(update);}
+    }
+
+    public void damageCharacter(CombatUnit target, Skill attack) {
+        target.damage(attack.DMG);
+        setCharacterHealth(target.getID());
     }
 
     public String packStringArray(Object[] s) {
@@ -124,8 +172,22 @@ public class JavaBridge {
         } else {Platform.runLater(update);}
     }
 
+    public void addEffectIndicator(int characterID, String type, String text) {
+        Runnable update = () -> engine.executeScript("addEffectIndicator('"+characterID+"', '"+type+"', '"+text+"')");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+
     public void target(String targetMode, int id) {
         Runnable update = () -> engine.executeScript("target('"+targetMode+"', '"+id+"')");
+        if (Platform.isFxApplicationThread()) {
+            update.run();
+        } else {Platform.runLater(update);}
+    }
+    
+    public void setCharacterAttackAnimation(CombatUnit john, Skill skill) {
+        Runnable update = () -> engine.executeScript("setAnimationByID('"+john.getID()+"', '"+skill.animation+"')");
         if (Platform.isFxApplicationThread()) {
             update.run();
         } else {Platform.runLater(update);}

@@ -5,8 +5,11 @@ const musicPlayer = document.getElementById("musicPlayer");
 
 const battleGridFore = document.getElementById("battleGridFore");
 const battleGridBack = document.getElementById("battleGridBack");
+const phone = document.getElementById("phone");
 const tpBarLeft = document.getElementById("tpBarLeft");
 const tpBarRight = document.getElementById("tpBarRight");
+const tpTextLeft = document.getElementById("tpTextLeft");
+const tpTextRight = document.getElementById("tpTextRight");
 const leftTeam = document.getElementById("leftTeam");
 const rightTeam = document.getElementById("rightTeam");
 const initiative = document.getElementById("initiativeDisplay");
@@ -24,19 +27,24 @@ let leftTeamChars = [];
 let rightTeamChars = [];
 let prevTime;
 let isTargeting = false;
+let canPassTurn = true;
+let leftTP = 0;
+let rightTP = 0;
 
 let currentTargetList = [];
 let currentCasterID;
 let targetIndex = 0;
 
 class AnimationClass {
-    constructor(name, image, frameWidth, frameHeight, frameCount, fps = 10) {
+    constructor(name, image, frameWidth, frameHeight, frameCount, fps = 10, doLoop = false, animationAttributes = []) {
         this.name = name;
         this.image = image;
         this.frameWidth = frameWidth;
         this.frameHeight = frameHeight;
         this.frameCount = frameCount;
         this.fps = fps;
+        this.doLoop = doLoop;
+        this.animationAttributes = animationAttributes;
         this.currentFrame = 0;
         this.elapsedTime = 0;
     }
@@ -92,6 +100,10 @@ document.addEventListener("click", (event) => {
         return;
     }
 
+    if (!event.target.classList.contains("canPass")) {
+        return;
+    }
+
     button.classList.remove("is-clicking");
     void button.offsetWidth;
     button.classList.add("is-clicking");
@@ -101,6 +113,9 @@ document.addEventListener("animationend", (event) => {
     if (
         event.target instanceof HTMLButtonElement && event.target.classList.contains("is-clicking")
     ) {
+        if (!canPassTurn) {
+            phone.classList.remove("canPass");
+        }
         event.target.classList.remove("is-clicking");
     }
 
@@ -109,6 +124,12 @@ document.addEventListener("animationend", (event) => {
     ) {
         event.target.parentElement.classList.remove("attackSwapping");
         swapID();
+    }
+    
+    if (
+        event.target.parentElement.classList.contains("attackDenied")
+    ) {
+        event.target.parentElement.classList.remove("attackDenied");
     }
 });
 
@@ -192,26 +213,57 @@ function getCSSGlobal(name) {
     return styleMap.getPropertyValue(name);
 }
 
-function adjustTP(side, percentage, mode) {
+function adjustTP(side, initialScore, initialMode) {
+    let mode = initialMode;
+    let score = initialScore;
+    const TPText = document.getElementById(`tpText${(side == "l") ? "Left" : "Right"}`);
     const TPBar = document.getElementById(`tpBar${(side == "l") ? "Left" : "Right"}`);
     const cHeight = Number.parseFloat(TPBar.style.height) || 0;
+    const base = ((side == "l") ? leftTeamChars : rightTeamChars).length+5;
+    let computedHeight = score / base * 100;
+    if (computedHeight < 0 && Math.abs(computedHeight) > cHeight) {
+        mode = "set";
+        computedHeight = 0;
+        score = 0;
+    }
+    window.gameBridge.log(computedHeight);
     switch (mode) {
         case "set": {
-            TPBar.style.height = `${percentage}%`;
+            TPBar.style.height = `${computedHeight}%`;
+            if (side == "l") {
+                leftTP = score;
+            } else {
+                rightTP = score;
+            }
             break;
         }
         case "add": {
-            TPBar.style.height = `${cHeight+percentage}%`;
+            TPBar.style.height = `${cHeight+computedHeight}%`;
+            if (side == "l") {
+                leftTP += score;
+            } else {
+                rightTP += score;
+            }
             break;
         }
         case "multiply": {
-            TPBar.style.height = `${cHeight*percentage}%`;
+            TPBar.style.height = `${cHeight*computedHeight}%`;
+            if (side == "l") {
+                leftTP *= score;
+            } else {
+                rightTP *= score;
+            }
             break;
         }
         default: {
             console.error("Unknown TP adjustment mode.");
-            break;
+            return;
         }
+    }
+    if (side == "l") {
+        TPText.textContent = leftTP+"/"+base;
+    } else {
+        TPText.textContent = rightTP+"/"+base;
     }
 }
 
@@ -243,6 +295,13 @@ function setAttackCard(IDRoot, name, dmg, times, cost, energies, description) {
     }
     card.querySelector(".attackName").textContent = name;
     card.querySelector(".energySpan").textContent = energies;
+    card.querySelector(".costSpan").textContent = `Cost: ${cost} TP`;
+    card.querySelector(".damageSpan").textContent = (times > 1) ?
+        `Damage: ${dmg} x ${times}` :
+        ((dmg > 0) ?
+            `Damage: ${dmg}` :
+            "No damage"
+        );
     card.querySelector("span").textContent = description;
 }
 
@@ -338,7 +397,9 @@ function setAnimation(character, name, canvas) {
         data.frameWidth,
         data.frameHeight,
         data.frameCount,
-        data.fps
+        data.fps,
+        data.doLoop,
+        data.animationAttributes
     );
 
     character.AnimationClass = animation;
@@ -384,6 +445,38 @@ function getCharacterByName(characterName) {
     );
 }
 
+function getCharacterByID(characterID) {
+    return allChars().find(({ id }) => String(id) === String(characterID));
+}
+
+function getCanvasByID(characterID) {
+    return allChars().find(({ id }) => String(id) === String(characterID)).canvas;
+}
+
+function setAnimationByID(characterID, name) {
+    const unit = getCharacterByID(characterID);
+    if (!unit) {
+        console.error(`Could not set animation: no character with ID ${characterID}.`);
+        return;
+    }
+
+    setAnimation(unit.character, name, unit.canvas);
+}
+
+function addEffectIndicator(characterID, type, text) {
+    const character = getCharacterByID(characterID);
+    if (!character) {
+        console.error(`Could not add effect indicator: no character with ID ${characterID}.`);
+        return;
+    }
+    const eIndicatior = document.createElement("p");
+    eIndicatior.classList.add("effectIndicator");
+    eIndicatior.textContent = text;
+    eIndicatior.style.color = "gold";
+    eIndicatior.addEventListener("animationend", () => eIndicatior.remove(), { once: true });
+    character.container.appendChild(eIndicatior);
+}
+
 function getCharacterTeam(characterID, reverse) {
     const id = String(characterID);
     if (reverse && leftTeamChars.some(({ id: unitID }) => String(unitID) === id)) return rightTeamChars;
@@ -397,9 +490,27 @@ function getCharacterTeam(characterID, reverse) {
 //     playAudio("../assets/audio/petal_dance.mp3");
 // })
 
-document.getElementById("phone").addEventListener("click", async () => {
+function allowTurnPass() {
+    if (!canPassTurn) {
+        phone.classList.add("canPass");
+    }
+    canPassTurn = true;
+}
+
+function denyTurnPass() {
+    canPassTurn = false;
+}
+
+function denySkill() {
+    currAttackCard.classList.add("attackDenied");
+}
+
+phone.addEventListener("click", async () => {
     try {
-        window.turnHandler.phoneSignal();
+        if (canPassTurn) {
+            window.turnHandler.phoneSignal();
+            denyTurnPass();
+        }
         // let teamVar = turnCounter%2 ? 'l' : 'r';
         // arrangeUnits();
         // adjustTP(teamVar, 10, "add")
@@ -413,7 +524,7 @@ function setInitiativeDisplay(name) {
 }
 
 function setUnitFocus(characterID, focus) {
-    const unit = allChars().find(({ id }) => String(id) === String(characterID));
+    const unit = getCharacterByID(characterID);
     if (!unit) {
         console.error(`Could not set focus: no character with ID ${characterID}.`);
         return;
@@ -430,7 +541,7 @@ function setUnitFocus(characterID, focus) {
 }
 
 function setSingleUnitFocus(characterID, focus) {
-    const unit = allChars().find(({ id }) => String(id) === String(characterID));
+    const unit = getCharacterByID(characterID);
     if (!unit) {
         console.error(`Could not set focus: no character with ID ${characterID}.`);
         return;
@@ -444,6 +555,7 @@ function setSingleUnitFocus(characterID, focus) {
 }
 
 function arrangeUnits() {
+    leftTeamChars.sort((first, second) => Number(first.id) - Number(second.id));
     let index = leftTeamChars.length-1;
     for (const { container } of leftTeamChars) {
         container.style.bottom = `${(index*2)}vw`;
@@ -451,6 +563,7 @@ function arrangeUnits() {
         index--;
     }
 
+    rightTeamChars.sort((first, second) => Number(first.id) - Number(second.id));
     index = rightTeamChars.length-1;
     for (const { container } of rightTeamChars) {
         container.style.bottom = `${(index*2)}vw`;
@@ -469,8 +582,18 @@ window.spawnCharacterFromJava = async function (name, team, id) {
     }
 };
 
+function setCrosshairSource(isSupport) {
+    crosshair.style.backgroundImage = (isSupport) ?
+    'url("assets/icons/crosshair-support.png")' :
+    'url("assets/icons/crosshair.png")';
+}
+
 function alignCrosshair(rect, unit) {
-    const rectX = (getCharacterTeam(unit.id, false) === leftTeamChars) ? rect.left : rect.right;
+    const isLeftTeam = getCharacterTeam(unit.id, false) === leftTeamChars;
+    const crosshairHalfWidth = crosshair.offsetWidth / 2;
+    const rectX = isLeftTeam ? 
+        rect.left : 
+        rect.left + crosshairHalfWidth;
     crosshair.style.left = `${rectX}px`;
     crosshair.style.top = `${rect.top}px`;
 }
@@ -528,6 +651,10 @@ document.addEventListener("keydown", (event) => {
                     cardDiv.classList.add("attackSwapping");
                     window.turnHandler.cardIteration();
                 }
+                break;
+            }
+            case 16: { //RSHIFT
+                window.turnHandler.actionSelected("previous");
                 break;
             }
             case 32: { //SPACE
@@ -591,7 +718,7 @@ function mainLoop(stamp) {
 
     prevTime = stamp;
 
-    for (const { character, canvas } of allChars()) {
+    for (const { character, canvas, id } of allChars()) {
         const animation = character.AnimationClass;
         if (!animation) continue;
 
@@ -601,7 +728,8 @@ function mainLoop(stamp) {
         animation.draw(ctx, 0, 0, 2, character.flip);
 
         if (animation.update(deltaTime)) {
-            if (character.AnimationClass.name == "battleStart") {setAnimation(character, "idle", canvas)}
+            if (character.AnimationClass.animationAttributes.includes("skillAnimation")) {window.turnHandler.skillAnimationEnd();}
+            if (!character.AnimationClass.doLoop) {setAnimation(character, "idle", canvas);}
         }
     }
 

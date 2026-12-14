@@ -9,6 +9,7 @@
     --foreGridColour: rgb(145, 0, 145);
     --LEVEL-barTest: 2;
     --LEVEL-button: 5;
+    --LEVEL-focusedCharacterLayer: 9;
     --LEVEL-characterLayer: 10;
     --LEVEL-currentCard: 11;
     --LEVEL-crosshair: 15;
@@ -162,12 +163,17 @@ div.attackCard {
 #currAttack {
     z-index: var(--LEVEL-currentCard);
     rotate: -5deg;
+    left: -1vw;
 }
 
 #nextAttack {
     z-index: var(--LEVEL-characterLayer);
     bottom: -18vw;
     left: -1vw;
+}
+
+#cardDiv.attackDenied #currAttack {
+    animation: currCardShake 0.5s normal 0s 1 forwards;
 }
 
 #cardDiv.attackSelected #currAttack {
@@ -209,6 +215,21 @@ div.attackCard {
         bottom: -3vw;
         left: -1vw;
         rotate: 0deg;
+    }
+}
+
+@keyframes currCardShake {
+    25% {
+        transform: translate(-0.5vw, 0);
+    }
+    50% {
+        transform: translate(0.5vw, 0);
+    }
+    75% {
+        transform: translate(-0.5vw, 0);
+    }
+    to {
+        transform: translate(0, 0);
     }
 }
 
@@ -389,14 +410,19 @@ span.hpText {
     background-size: contain;
     -fx-background-repeat: no-repeat;
     background-repeat: no-repeat;
+    filter: brightness(0.5);
 }
 
-#phone:hover {
+#phone.canPass {
+    filter: none;
+}
+
+#phone.canPass:hover {
     -fx-background-image: url("../assets/icons/phone-icon-hover.png");
     background-image: url("../assets/icons/phone-icon-hover.png");
 }
 
-#phone.is-clicking {
+#phone.canPass.is-clicking {
     -fx-background-image: url("../assets/icons/phone-icon-clicked.png");
     background-image: url("../assets/icons/phone-icon-clicked.png");
     animation: clickBell 0.2s linear 0s forwards;
@@ -507,6 +533,15 @@ h1 {
     font-size: 1.2vw;
 }
 
+h3 {
+    margin-bottom: 0.2vw;
+    margin-top: 0;
+}
+
+h3:last-of-type {
+    margin-bottom: 1vw;
+}
+
 /*Gamey things*/
 
 div.charContainer {
@@ -533,7 +568,7 @@ div.defocusedCharacter > canvas.spriteCanvas {
 
 div.focusedCharacter {
     position: absolute;
-    z-index: var(--LEVEL-characterLayer);
+    /* z-index: var(--LEVEL-focusedCharacterLayer); */
 }
 
 #leftTeam {
@@ -604,6 +639,32 @@ button.selectedCharacterMenuButton {
 
 button.characterMenuButton:hover {
     top: -2vw;
+}
+
+p.effectIndicator {
+    position: absolute;
+    font-size: 2vw;
+    font-weight: 900;
+    text-shadow: -1px -1px 2px white;
+    top: 0;
+    left: 50%;
+    z-index: 15;
+    pointer-events: none;
+    animation: effectIndicatorAnimation 1s ease-in 0s 1 forwards;
+}
+
+@keyframes effectIndicatorAnimation {
+    from {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+    10% {
+        transform: translate(-50%, -1vw);
+    }
+    to {
+        transform: translate(-50%, 10vw);
+        opacity: 0;
+    }
 }
 
 .left {
